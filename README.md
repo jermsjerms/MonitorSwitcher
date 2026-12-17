@@ -19,7 +19,7 @@ first and last lines of this block (the comment markers) to turn them on:
 
 A small, portable Windows tool that temporarily changes your **primary monitor**, so apps, games and videos open on the screen you want. Use it to play on a living room TV, present on a projector, or work on a different display, much like Steam Big Picture mode does. When you close the app, your **original display layout is restored**.
 
-> **Status:** v1.3. Please report problems in the Issues tab and include your log file (see [Troubleshooting](#troubleshooting)).
+> **Status:** v1.3.1. Please report problems in the Issues tab and include your log file (see [Troubleshooting](#troubleshooting)).
 
 ## Download
 
@@ -71,6 +71,7 @@ If the app crashes or your PC loses power while switched, it offers to restore y
 ## Troubleshooting
 
 - **Stuck on the wrong layout?** Run `MonitorSwitcher.exe --restore`. Or press **Win + P** and choose **Extend**, then set your main display in Windows Settings → System → Display.
+- **Asked to restore every time you open the app?** If the PC restarted while the layout was switched, the saved layout can go stale. Choose **No** to forget it (your displays stay as they are), then arrange your monitors in Windows Settings if needed.
 - **Something failed?** Open the `logs` folder next to the exe and attach the newest `.log` file to a new Issue.
 - **An app or game still opens on the wrong screen?** Some programs remember their last monitor or have their own display setting. Change it once in the program's own settings.
 
