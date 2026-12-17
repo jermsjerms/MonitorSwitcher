@@ -620,17 +620,14 @@ static class Display
         var primary = attached.FirstOrDefault(m => m.Primary) ?? attached.FirstOrDefault();
         if (primary == null) return;
 
-        var current = useCurrentModes ? Enumerate() : null;
+        var current = Enumerate();   // adapter names (DISPLAYn) can change after a restart, so match monitors by key
         (string, DEVMODE, uint) Entry(MonInfo m, uint flags)
         {
-            var src = m;
-            if (current != null)
-            {
-                var cur = current.FirstOrDefault(c => c.Key == m.Key && c.Attached);
-                if (cur != null) src = cur;
-            }
+            var cur = current.FirstOrDefault(c => c.Attached && string.Equals(c.Key, m.Key, StringComparison.OrdinalIgnoreCase));
+            var src = (useCurrentModes && cur != null) ? cur : m;
+            string adapter = cur != null ? cur.Adapter : m.Adapter;
             var dm = Build(src, m.X, m.Y);
-            return (src.Adapter, dm, flags);
+            return (adapter, dm, flags);
         }
 
         var plan = new List<(string, DEVMODE, uint)> { Entry(primary, baseFlags | CDS_SET_PRIMARY) };
@@ -946,9 +943,22 @@ class MainForm : Form
         if (cfg.Switched)
         {
             var r = MessageBox.Show(this,
-                "Last time, Monitor Switcher did not get to restore your original display layout.\n\nRestore it now?",
-                "Monitor Switcher", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (r == DialogResult.Yes) { RestoreLayout(false); RefreshList(); }
+                "Last time, Monitor Switcher did not get to restore your original display layout " +
+                "(for example, the PC was restarted while it was switched).\n\n" +
+                "Yes = try to restore it now\n" +
+                "No = forget the saved layout and keep my displays as they are now\n" +
+                "Cancel = ask me again next time",
+                "Monitor Switcher", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (r == DialogResult.Yes)
+            {
+                if (!RestoreLayout(false) &&
+                    MessageBox.Show(this, "Forget the saved layout so this question stops appearing?\n\n" +
+                        "You can arrange your monitors in Windows Settings > System > Display.",
+                        "Monitor Switcher", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    ForgetSavedLayout();
+                RefreshList();
+            }
+            else if (r == DialogResult.No) { ForgetSavedLayout(); RefreshList(); }
         }
 
         if (autoArg || cfg.AutoApplyOnLaunch)
@@ -1142,6 +1152,16 @@ class MainForm : Form
         return true;
     }
 
+    void ForgetSavedLayout()
+    {
+        cfg.Switched = false;
+        cfg.SavedLayout = new List<MonInfo>();
+        cfg.SavedTopology = null;
+        cfg.OffTopologies.Clear();
+        cfg.Save();
+        Log.Write("Saved layout discarded by the user");
+    }
+
     bool RestoreLayout(bool quiet)
     {
         if (!cfg.Switched || cfg.SavedLayout.Count == 0)
@@ -1324,9 +1344,12 @@ class MainForm : Form
             {
                 var r = MessageBox.Show(this,
                     "Your original layout could not be restored.\n\nReason: " + lastRestoreError +
-                    "\n\nExit anyway? (You can restore later by running MonitorSwitcher.exe --restore, or on the next launch.)",
-                    "Monitor Switcher", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (r == DialogResult.No) { e.Cancel = true; return; }
+                    "\n\nYes = exit and keep the saved layout (try again next time)\n" +
+                    "No = exit and forget the saved layout (arrange your monitors in Windows Settings)\n" +
+                    "Cancel = stay open",
+                    "Monitor Switcher", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                if (r == DialogResult.Cancel) { e.Cancel = true; return; }
+                if (r == DialogResult.No) ForgetSavedLayout();
             }
         }
         base.OnFormClosing(e);
