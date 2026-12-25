@@ -4,6 +4,7 @@
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4?style=flat-square)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![Portable: no install](https://img.shields.io/badge/Portable-no%20install-2ea44f?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 <!--
 Optional live badges. These only display once the repository is PUBLIC.
@@ -98,3 +99,7 @@ GitHub also builds the exe automatically: see the **Actions** tab, or tag a vers
 ## How it works
 
 The app uses the Windows display API (`ChangeDisplaySettingsEx`) to make one monitor primary, repositioning the others around it. Before changing anything, it saves your full layout (position, resolution, refresh rate, rotation, and which monitor is primary) to `config.json`, and puts it back when you close the app, press the hotkey, or run `--restore`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
