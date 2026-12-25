@@ -22,8 +22,8 @@ A small, portable Windows tool that temporarily changes your **primary monitor**
 
 > **Status:** v1.3.1. Please report problems in the Issues tab and include your log file (see [Troubleshooting](#troubleshooting)).
 
-<!-- Screenshot: drop docs/screenshots/main-window.png then uncomment the next line -->
-<!-- ![Screenshot](docs/screenshots/main-window.png) -->
+## Screenshots
+![Main window](docs/screenshots/main-window.png)
 
 ## Download
 
